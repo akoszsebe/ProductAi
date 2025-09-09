@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/product_list_screen.dart';
+import 'screens/shopping_cart_screen.dart';
 import 'constants/app_theme.dart';
 
 void main() {
@@ -76,6 +77,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
       home: const ProductListScreen(),
+      routes: {'/cart': (context) => const ShoppingCartScreen()},
       debugShowCheckedModeBanner: false,
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
+import '../widgets/add_to_cart_button.dart';
 import '../constants/app_theme.dart';
 
 class ProductCard extends StatelessWidget {
@@ -61,6 +62,10 @@ class ProductCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            SizedBox(height: AppSpacing.md),
+
+            // Add to Cart Button
+            AddToCartButton(product: product),
             SizedBox(height: AppSpacing.md),
 
             // Action Buttons
