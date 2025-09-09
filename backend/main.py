@@ -36,6 +36,11 @@ class ProductUpdate(BaseModel):
     stock: Optional[int] = Field(None, ge=0)
 
 
+class ProductStockResponse(BaseModel):
+    product_id: int
+    stock: int
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await create_tables()
@@ -89,6 +94,19 @@ async def get_product(product_id: int, db: AsyncSession = Depends(get_db)):
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
     return product
+
+
+@app.get(
+    "/products/{product_id}/stock",
+    response_model=ProductStockResponse,
+    summary="Get stock quantity for a product by ID",
+)
+async def get_product_stock(product_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Product).filter_by(id=product_id))
+    product = result.scalar_one_or_none()
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return ProductStockResponse(product_id=product.id, stock=product.stock)
 
 
 @app.post(

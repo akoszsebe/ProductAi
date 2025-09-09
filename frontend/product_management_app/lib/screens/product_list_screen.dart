@@ -6,6 +6,7 @@ import '../widgets/add_product_dialog.dart';
 import '../widgets/edit_product_dialog.dart';
 import '../widgets/product_details_dialog.dart';
 import '../widgets/delete_confirmation_dialog.dart';
+import '../widgets/floating_cart_widget.dart';
 import '../constants/app_theme.dart';
 
 class ProductListScreen extends StatefulWidget {
@@ -109,154 +110,160 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Column(
+      body: Stack(
         children: [
-          // Header Section
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              boxShadow: [BoxShadow(color: AppColors.shadow, offset: const Offset(0, 1), blurRadius: 3, spreadRadius: 0)],
-            ),
-            child: Column(
-              children: [
-                // Title and Add Button Row
-                Row(
+          Column(
+            children: [
+              // Header Section
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  boxShadow: [BoxShadow(color: AppColors.shadow, offset: const Offset(0, 1), blurRadius: 3, spreadRadius: 0)],
+                ),
+                child: Column(
                   children: [
-                    Text('Products', style: AppTypography.h1.copyWith(fontSize: 28)),
-                    const Spacer(),
-                    ElevatedButton.icon(
-                      onPressed: _showAddProductDialog,
-                      icon: const Icon(Icons.add, size: 20),
-                      label: const Text('Add Product'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBorderRadius.md)),
+                    // Title and Add Button Row
+                    Row(
+                      children: [
+                        Text('Products', style: AppTypography.h1.copyWith(fontSize: 28)),
+                        const Spacer(),
+                        ElevatedButton.icon(
+                          onPressed: _showAddProductDialog,
+                          icon: const Icon(Icons.add, size: 20),
+                          label: const Text('Add Product'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBorderRadius.md)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: AppSpacing.lg),
+                    // Search Bar
+                    Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppBorderRadius.lg),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: [BoxShadow(color: AppColors.shadow, offset: const Offset(0, 1), blurRadius: 2, spreadRadius: 0)],
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            _searchQuery = value;
+                          });
+                          _filterProducts();
+                        },
+                        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          hintText: 'Search products by name or description...',
+                          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                          prefixIcon: Icon(Icons.search, color: AppColors.textTertiary, size: 20),
+                          suffixIcon: _searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: Icon(Icons.clear, color: AppColors.textTertiary, size: 20),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {
+                                      _searchQuery = '';
+                                    });
+                                    _filterProducts();
+                                  },
+                                )
+                              : null,
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: AppSpacing.lg),
-                // Search Bar
-                Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [BoxShadow(color: AppColors.shadow, offset: const Offset(0, 1), blurRadius: 2, spreadRadius: 0)],
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (value) {
-                      setState(() {
-                        _searchQuery = value;
-                      });
-                      _filterProducts();
-                    },
-                    style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
-                    decoration: InputDecoration(
-                      hintText: 'Search products by name or description...',
-                      hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
-                      prefixIcon: Icon(Icons.search, color: AppColors.textTertiary, size: 20),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: Icon(Icons.clear, color: AppColors.textTertiary, size: 20),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() {
-                                  _searchQuery = '';
-                                });
-                                _filterProducts();
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Content Section
-          Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : errorMessage != null
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.error_outline, size: 64, color: AppColors.textTertiary),
-                        SizedBox(height: AppSpacing.md),
-                        Text('Error: $errorMessage', style: AppTypography.bodyLarge, textAlign: TextAlign.center),
-                        SizedBox(height: AppSpacing.md),
-                        ElevatedButton(onPressed: _loadProducts, child: const Text('Retry')),
-                      ],
-                    ),
-                  )
-                : products.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(AppSpacing.xl),
-                          decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppBorderRadius.xl)),
-                          child: Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textTertiary),
+              ),
+              // Content Section
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.error_outline, size: 64, color: AppColors.textTertiary),
+                            SizedBox(height: AppSpacing.md),
+                            Text('Error: $errorMessage', style: AppTypography.bodyLarge, textAlign: TextAlign.center),
+                            SizedBox(height: AppSpacing.md),
+                            ElevatedButton(onPressed: _loadProducts, child: const Text('Retry')),
+                          ],
                         ),
-                        SizedBox(height: AppSpacing.lg),
-                        Text('No products found', style: AppTypography.h3.copyWith(color: AppColors.textSecondary)),
-                        SizedBox(height: AppSpacing.sm),
-                        Text('Get started by adding your first product', style: AppTypography.bodyMedium),
-                        SizedBox(height: AppSpacing.lg),
-                        ElevatedButton.icon(onPressed: _showAddProductDialog, icon: const Icon(Icons.add), label: const Text('Add Product')),
-                      ],
-                    ),
-                  )
-                : filteredProducts.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(AppSpacing.xl),
-                          decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppBorderRadius.xl)),
-                          child: Icon(Icons.search_off, size: 64, color: AppColors.textTertiary),
+                      )
+                    : products.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(AppSpacing.xl),
+                              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppBorderRadius.xl)),
+                              child: Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textTertiary),
+                            ),
+                            SizedBox(height: AppSpacing.lg),
+                            Text('No products found', style: AppTypography.h3.copyWith(color: AppColors.textSecondary)),
+                            SizedBox(height: AppSpacing.sm),
+                            Text('Get started by adding your first product', style: AppTypography.bodyMedium),
+                            SizedBox(height: AppSpacing.lg),
+                            ElevatedButton.icon(onPressed: _showAddProductDialog, icon: const Icon(Icons.add), label: const Text('Add Product')),
+                          ],
                         ),
-                        SizedBox(height: AppSpacing.lg),
-                        Text('No products match your search', style: AppTypography.h3.copyWith(color: AppColors.textSecondary)),
-                        SizedBox(height: AppSpacing.sm),
-                        Text('Try adjusting your search terms', style: AppTypography.bodyMedium),
-                      ],
-                    ),
-                  )
-                : Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: _getCrossAxisCount(context),
-                        crossAxisSpacing: AppSpacing.md,
-                        mainAxisSpacing: AppSpacing.md,
-                        childAspectRatio: 1.1,
+                      )
+                    : filteredProducts.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(AppSpacing.xl),
+                              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppBorderRadius.xl)),
+                              child: Icon(Icons.search_off, size: 64, color: AppColors.textTertiary),
+                            ),
+                            SizedBox(height: AppSpacing.lg),
+                            Text('No products match your search', style: AppTypography.h3.copyWith(color: AppColors.textSecondary)),
+                            SizedBox(height: AppSpacing.sm),
+                            Text('Try adjusting your search terms', style: AppTypography.bodyMedium),
+                          ],
+                        ),
+                      )
+                    : Padding(
+                        padding: EdgeInsets.all(AppSpacing.lg),
+                        child: GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: _getCrossAxisCount(context),
+                            crossAxisSpacing: AppSpacing.md,
+                            mainAxisSpacing: AppSpacing.md,
+                            childAspectRatio: 1.1,
+                          ),
+                          itemCount: filteredProducts.length,
+                          itemBuilder: (context, index) {
+                            final product = filteredProducts[index];
+                            return ProductCard(
+                              product: product,
+                              onView: () => _showProductDetails(product),
+                              onEdit: () => _showEditProductDialog(product),
+                              onDelete: () => _showDeleteConfirmation(product),
+                            );
+                          },
+                        ),
                       ),
-                      itemCount: filteredProducts.length,
-                      itemBuilder: (context, index) {
-                        final product = filteredProducts[index];
-                        return ProductCard(
-                          product: product,
-                          onView: () => _showProductDetails(product),
-                          onEdit: () => _showEditProductDialog(product),
-                          onDelete: () => _showDeleteConfirmation(product),
-                        );
-                      },
-                    ),
-                  ),
+              ),
+            ],
           ),
+          // Floating Cart Widget
+          const FloatingCartWidget(),
         ],
       ),
     );
